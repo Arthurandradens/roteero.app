@@ -1,10 +1,53 @@
+export interface Plan {
+  id: string;
+  name: string;
+  display_name: string;
+  description: string | null;
+  stripe_product_id: string | null;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PlanPrice {
+  id: string;
+  plan_id: string;
+  stripe_price_id: string | null;
+  interval: "month" | "year";
+  amount: number;
+  currency: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface PlanFeature {
+  id: string;
+  plan_id: string;
+  feature_key: string;
+  value: string;
+}
+
+export interface PlanWithPrices extends Plan {
+  plan_prices: PlanPrice[];
+  plan_features: PlanFeature[];
+}
+
 export interface Profile {
   id: string;
   display_name: string | null;
   avatar_url: string | null;
-  plan: "free" | "pro";
+  plan_id: string;
+  stripe_customer_id: string | null;
+  stripe_subscription_id: string | null;
+  subscription_status: string | null;
+  current_period_end: string | null;
   language: "pt-BR" | "en";
   created_at: string;
+}
+
+export interface ProfileWithPlan extends Profile {
+  plan: Plan;
 }
 
 export interface Trip {
