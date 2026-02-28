@@ -168,5 +168,21 @@
   "common.maps": "Mapa",
   "common.language": "Idioma",
   "common.english": "English",
-  "common.portuguese": "Português"
+  "common.portuguese": "Português",
+
+  "collaboration.members": "Membros",
+  "collaboration.emailPlaceholder": "Endereço de email",
+  "collaboration.viewer": "Visualizador",
+  "collaboration.editor": "Editor",
+  "collaboration.invite": "Enviar Convite",
+  "collaboration.sending": "Enviando...",
+  "collaboration.pending": "Convites pendentes",
+  "collaboration.unknown": "Desconhecido",
+  "collaboration.addComment": "Adicione um comentário...",
+  "collaboration.interested": "Interessado",
+  "collaboration.notInterested": "Não interessado",
+  "collaboration.roleEditor": "Editor",
+  "collaboration.roleViewer": "Visualizador",
+
+  "dashboard.sharedWithMe": "Compartilhados comigo"
 }
