@@ -65,10 +65,7 @@ export default async function TripEditPage({ params }: Props) {
   const members = (membersRes.data ?? []) as TripMemberWithProfile[];
   const pendingInvitations = (invitationsRes.data ?? []) as TripInvitation[];
 
-  // Fetch activities for each day, including votes and comments
-  const voteSummaries: Record<string, ActivityVoteSummary> = {};
-  const activityComments: Record<string, ActivityCommentWithProfile[]> = {};
-
+  // Fetch activities for each day
   for (const day of days) {
     const { data: activities } = await supabase
       .from("activities")
@@ -76,34 +73,44 @@ export default async function TripEditPage({ params }: Props) {
       .eq("day_id", day.id)
       .order("position");
     day.activities = activities ?? [];
+  }
 
-    for (const activity of day.activities) {
-      // Fetch votes for this activity
-      const { data: votes } = await supabase
+  // Collect all activity IDs for batch fetching votes and comments
+  const allActivityIds = days.flatMap((d) => d.activities.map((a) => a.id));
+  const voteSummaries: Record<string, ActivityVoteSummary> = {};
+  const activityComments: Record<string, ActivityCommentWithProfile[]> = {};
+
+  if (allActivityIds.length > 0) {
+    // Batch fetch all votes and comments in parallel
+    const [votesRes, commentsRes] = await Promise.all([
+      supabase
         .from("activity_votes")
         .select("*")
-        .eq("activity_id", activity.id);
-
-      const allVotes = votes ?? [];
-      const interested = allVotes.filter((v) => v.vote === true).length;
-      const notInterested = allVotes.filter((v) => v.vote === false).length;
-      const userVoteRow = allVotes.find((v) => v.user_id === user.id);
-
-      voteSummaries[activity.id] = {
-        activity_id: activity.id,
-        interested,
-        not_interested: notInterested,
-        user_vote: userVoteRow ? userVoteRow.vote : null,
-      };
-
-      // Fetch comments for this activity
-      const { data: comments } = await supabase
+        .in("activity_id", allActivityIds),
+      supabase
         .from("activity_comments")
         .select("*, profile:profiles(display_name, avatar_url)")
-        .eq("activity_id", activity.id)
-        .order("created_at", { ascending: false });
+        .in("activity_id", allActivityIds)
+        .order("created_at", { ascending: false }),
+    ]);
 
-      activityComments[activity.id] = (comments ?? []) as ActivityCommentWithProfile[];
+    const allVotes = votesRes.data ?? [];
+    const allComments = (commentsRes.data ?? []) as ActivityCommentWithProfile[];
+
+    // Group votes by activity
+    for (const actId of allActivityIds) {
+      const actVotes = allVotes.filter((v) => v.activity_id === actId);
+      voteSummaries[actId] = {
+        activity_id: actId,
+        interested: actVotes.filter((v) => v.vote === true).length,
+        not_interested: actVotes.filter((v) => v.vote === false).length,
+        user_vote: actVotes.find((v) => v.user_id === user.id)?.vote ?? null,
+      };
+    }
+
+    // Group comments by activity
+    for (const actId of allActivityIds) {
+      activityComments[actId] = allComments.filter((c) => c.activity_id === actId);
     }
   }
 

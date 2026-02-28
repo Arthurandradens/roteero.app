@@ -41,13 +41,12 @@ export async function sendInvitation(formData: FormData) {
     throw new Error("Trip not found or you are not the owner");
   }
 
-  // Revoke any existing pending invitation for the same trip + email
+  // Revoke any existing invitation for the same trip + email (all statuses to avoid unique constraint)
   await supabase
     .from("trip_invitations")
-    .update({ status: "revoked" })
+    .delete()
     .eq("trip_id", tripId)
-    .eq("email", email)
-    .eq("status", "pending");
+    .eq("email", email);
 
   // Create new invitation
   const { data: invitation, error } = await supabase
@@ -90,10 +89,23 @@ export async function revokeInvitation(invitationId: string, tripId: string) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  await supabase
+  // Verify user owns the trip
+  const { data: trip } = await supabase
+    .from("trips")
+    .select("id")
+    .eq("id", tripId)
+    .eq("owner_id", user.id)
+    .single();
+
+  if (!trip) throw new Error("Not authorized");
+
+  const { error } = await supabase
     .from("trip_invitations")
     .update({ status: "revoked" })
-    .eq("id", invitationId);
+    .eq("id", invitationId)
+    .eq("trip_id", tripId);
+
+  if (error) throw new Error("Failed to revoke invitation");
 
   revalidatePath(`/trips/${tripId}/edit`);
 }
@@ -103,10 +115,23 @@ export async function removeMember(memberId: string, tripId: string) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  await supabase
+  // Verify user owns the trip
+  const { data: trip } = await supabase
+    .from("trips")
+    .select("id")
+    .eq("id", tripId)
+    .eq("owner_id", user.id)
+    .single();
+
+  if (!trip) throw new Error("Not authorized");
+
+  const { error } = await supabase
     .from("trip_members")
     .delete()
-    .eq("id", memberId);
+    .eq("id", memberId)
+    .eq("trip_id", tripId);
+
+  if (error) throw new Error("Failed to remove member");
 
   revalidatePath(`/trips/${tripId}/edit`);
 }
@@ -137,39 +162,34 @@ export async function acceptInvitation(token: string) {
     throw new Error("Invitation has expired");
   }
 
-  // Check if user is already a member
-  const { data: existingMember } = await supabase
-    .from("trip_members")
-    .select("id")
-    .eq("trip_id", invitation.trip_id)
-    .eq("user_id", user.id)
-    .single();
-
-  if (existingMember) {
-    // Already a member — just mark invitation as accepted
-    await supabase
-      .from("trip_invitations")
-      .update({ status: "accepted" })
-      .eq("id", invitation.id);
-
-    redirect(`/trips/${invitation.trip_id}/edit`);
+  // Verify the logged-in user's email matches the invitation
+  const { data: { user: fullUser } } = await supabase.auth.getUser();
+  if (!fullUser?.email || fullUser.email.toLowerCase() !== invitation.email.toLowerCase()) {
+    throw new Error("This invitation was sent to a different email address");
   }
 
-  // Insert new member
-  await supabase
+  // Upsert member (handles race condition with ON CONFLICT)
+  const { error: memberError } = await supabase
     .from("trip_members")
-    .insert({
-      trip_id: invitation.trip_id,
-      user_id: user.id,
-      role: invitation.role,
-      accepted_at: new Date().toISOString(),
-    });
+    .upsert(
+      {
+        trip_id: invitation.trip_id,
+        user_id: user.id,
+        role: invitation.role,
+        accepted_at: new Date().toISOString(),
+      },
+      { onConflict: "trip_id,user_id" }
+    );
+
+  if (memberError) throw new Error("Failed to join trip");
 
   // Mark invitation as accepted
-  await supabase
+  const { error: invError } = await supabase
     .from("trip_invitations")
-    .update({ status: "accepted" })
+    .update({ status: "accepted", accepted_at: new Date().toISOString() })
     .eq("id", invitation.id);
+
+  if (invError) throw new Error("Failed to update invitation");
 
   redirect(`/trips/${invitation.trip_id}/edit`);
 }

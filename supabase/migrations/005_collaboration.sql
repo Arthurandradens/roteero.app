@@ -135,9 +135,13 @@ create policy "Trip owners can manage invitations"
     )
   );
 
-create policy "Anyone can read invitation by token"
+-- Users can read invitations sent to their email (for acceptance flow)
+-- The acceptInvitation server action looks up by token, and the user's email must match
+create policy "Users can read invitations for their email"
   on public.trip_invitations for select
-  using (true);
+  using (
+    email = (select auth.email())
+  );
 
 -- ============================================================================
 -- 5. RLS policy for trips: members can view

@@ -34,10 +34,13 @@ export async function deleteComment(commentId: string, tripId: string) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  await supabase
+  const { error } = await supabase
     .from("activity_comments")
     .delete()
-    .eq("id", commentId);
+    .eq("id", commentId)
+    .eq("user_id", user.id);
+
+  if (error) throw new Error("Failed to delete comment");
 
   revalidatePath(`/trips/${tripId}/edit`);
 }
