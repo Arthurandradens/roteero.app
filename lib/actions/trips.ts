@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { fetchDestinationImage } from "@/lib/unsplash";
 
 const createTripSchema = z.object({
   title: z.string().min(1, "Title is required").max(100),
@@ -42,6 +43,12 @@ export async function createTrip(formData: FormData) {
 
   if (error || !trip) {
     throw new Error(error?.message ?? "Failed to create trip");
+  }
+
+  // Fetch cover image from Unsplash
+  const coverImageUrl = await fetchDestinationImage(parsed.data.destination);
+  if (coverImageUrl) {
+    await supabase.from("trips").update({ cover_image_url: coverImageUrl }).eq("id", trip.id);
   }
 
   // Create default sections
@@ -109,6 +116,12 @@ export async function saveGeneratedTrip(data: {
     .single();
 
   if (error || !trip) throw new Error(error?.message ?? "Failed to create trip");
+
+  // Fetch cover image from Unsplash
+  const coverImageUrl = await fetchDestinationImage(data.destination);
+  if (coverImageUrl) {
+    await supabase.from("trips").update({ cover_image_url: coverImageUrl }).eq("id", trip.id);
+  }
 
   // Create sections
   await supabase.from("trip_sections").insert([
