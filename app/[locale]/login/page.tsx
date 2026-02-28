@@ -4,17 +4,24 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { MapPin } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useTranslation } from "@/lib/i18n/context";
 
 export default function LoginPage() {
   const { t, locale } = useTranslation();
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next");
 
   const signInWith = (provider: "google" | "github") => {
     const supabase = createClient();
+    const callbackUrl = new URL("/auth/callback", window.location.origin);
+    if (next) {
+      callbackUrl.searchParams.set("next", next);
+    }
     supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: callbackUrl.toString(),
       },
     });
   };

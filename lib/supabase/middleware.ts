@@ -30,7 +30,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // Protected routes
-  const protectedPaths = ["/dashboard", "/trips"];
+  const protectedPaths = ["/dashboard", "/trips", "/invite"];
   const isProtected = protectedPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path)
   );
@@ -39,6 +39,7 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     const locale = request.cookies.get("locale")?.value || "pt-BR";
     url.pathname = `/${locale}/login`;
+    url.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(url);
   }
 
