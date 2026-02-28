@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
+import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -61,25 +62,15 @@ export default function TripEditorSidebar({ trip, sections, members, pendingInvi
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1">
-                <Label className="font-body text-xs">{t("editor.start")}</Label>
-                <Input
-                  type="date"
-                  defaultValue={trip.start_date ?? ""}
-                  className="font-body text-sm"
-                  onBlur={(e) => updateTrip(trip.id, { start_date: e.target.value || null })}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="font-body text-xs">{t("editor.end")}</Label>
-                <Input
-                  type="date"
-                  defaultValue={trip.end_date ?? ""}
-                  className="font-body text-sm"
-                  onBlur={(e) => updateTrip(trip.id, { end_date: e.target.value || null })}
-                />
-              </div>
+            <div className="space-y-1">
+              <Label className="font-body text-xs">{t("editor.dates") ?? "Dates"}</Label>
+              <DateRangePicker
+                startDate={trip.start_date}
+                endDate={trip.end_date}
+                onRangeChange={(range) => updateTrip(trip.id, range)}
+                startLabel={t("editor.start")}
+                endLabel={t("editor.end")}
+              />
             </div>
           </div>
 
