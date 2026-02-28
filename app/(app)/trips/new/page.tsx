@@ -15,13 +15,8 @@ export default async function NewTripPage() {
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("plan")
-    .eq("id", user!.id)
-    .single();
-
-  const isPro = profile?.plan === "pro";
+  const { hasFeature } = await import("@/lib/plans");
+  const isPro = await hasFeature(user!.id, "ai_generation");
 
   return (
     <div className="min-h-screen bg-sand-light grain-overlay">
