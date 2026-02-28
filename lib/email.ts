@@ -1,6 +1,8 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+function getResend() {
+  return new Resend(process.env.RESEND_API_KEY);
+}
 
 interface SendInviteEmailParams {
   to: string;
@@ -22,7 +24,7 @@ export async function sendInviteEmail({
 
   const roleLabel = role === "editor" ? "an editor" : "a viewer";
 
-  await resend.emails.send({
+  await getResend().emails.send({
     from: "Roteero <noreply@roteero.com>",
     to,
     subject: `${inviterName} invited you to collaborate on "${tripTitle}"`,

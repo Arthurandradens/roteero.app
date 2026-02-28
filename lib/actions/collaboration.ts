@@ -78,6 +78,7 @@ export async function sendInvitation(formData: FormData) {
     to: email,
     inviterName,
     tripTitle: trip.title,
+    role,
     token: invitation.token,
   });
 

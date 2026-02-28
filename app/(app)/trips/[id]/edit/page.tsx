@@ -66,6 +66,9 @@ export default async function TripEditPage({ params }: Props) {
   const pendingInvitations = (invitationsRes.data ?? []) as TripInvitation[];
 
   // Fetch activities for each day, including votes and comments
+  const voteSummaries: Record<string, ActivityVoteSummary> = {};
+  const activityComments: Record<string, ActivityCommentWithProfile[]> = {};
+
   for (const day of days) {
     const { data: activities } = await supabase
       .from("activities")
@@ -86,12 +89,12 @@ export default async function TripEditPage({ params }: Props) {
       const notInterested = allVotes.filter((v) => v.vote === false).length;
       const userVoteRow = allVotes.find((v) => v.user_id === user.id);
 
-      (activity as Record<string, unknown>).voteSummary = {
+      voteSummaries[activity.id] = {
         activity_id: activity.id,
         interested,
         not_interested: notInterested,
         user_vote: userVoteRow ? userVoteRow.vote : null,
-      } satisfies ActivityVoteSummary;
+      };
 
       // Fetch comments for this activity
       const { data: comments } = await supabase
@@ -100,7 +103,7 @@ export default async function TripEditPage({ params }: Props) {
         .eq("activity_id", activity.id)
         .order("created_at", { ascending: false });
 
-      (activity as Record<string, unknown>).comments = (comments ?? []) as ActivityCommentWithProfile[];
+      activityComments[activity.id] = (comments ?? []) as ActivityCommentWithProfile[];
     }
   }
 
@@ -121,7 +124,7 @@ export default async function TripEditPage({ params }: Props) {
         />
         <main className="flex-1 space-y-8">
           {enabledSections.has("schedule") && (
-            <ScheduleEditor tripId={trip.id} days={days} role={role} currentUserId={user.id} />
+            <ScheduleEditor tripId={trip.id} days={days} role={role} currentUserId={user.id} voteSummaries={voteSummaries} activityComments={activityComments} />
           )}
           {enabledSections.has("checklist") && (
             <ChecklistEditor tripId={trip.id} items={checklist} role={role} />

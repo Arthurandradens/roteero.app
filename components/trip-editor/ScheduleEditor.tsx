@@ -15,9 +15,11 @@ interface Props {
   days: TripDayWithActivities[];
   role: TripRole;
   currentUserId: string;
+  voteSummaries: Record<string, ActivityVoteSummary>;
+  activityComments: Record<string, ActivityCommentWithProfile[]>;
 }
 
-export default function ScheduleEditor({ tripId, days, role, currentUserId }: Props) {
+export default function ScheduleEditor({ tripId, days, role, currentUserId, voteSummaries, activityComments }: Props) {
   const { t } = useTranslation();
   const isViewer = role === "viewer";
 
@@ -70,8 +72,8 @@ export default function ScheduleEditor({ tripId, days, role, currentUserId }: Pr
 
             <div className="divide-y divide-border">
               {day.activities.map((act) => {
-                const voteSummary = (act as Record<string, unknown>).voteSummary as ActivityVoteSummary | undefined;
-                const comments = (act as Record<string, unknown>).comments as ActivityCommentWithProfile[] | undefined;
+                const voteSummary = voteSummaries[act.id];
+                const comments = activityComments[act.id];
 
                 return (
                   <div key={act.id}>
