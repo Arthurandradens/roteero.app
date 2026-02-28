@@ -125,6 +125,8 @@
   "editor.noCosts": "No costs yet. Add your first cost item!",
   "editor.perPerson": "per person",
   "editor.total": "Total",
+  "editor.edit": "Edit",
+  "editor.done": "Done",
 
   "wizard.step1Title": "Where are you going?",
   "wizard.step1Subtitle": "Tell us about your destination and dates.",
