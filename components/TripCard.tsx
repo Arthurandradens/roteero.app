@@ -7,15 +7,21 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 
 interface TripCardProps {
   trip: Trip;
+  badge?: string;
 }
 
-export default async function TripCard({ trip }: TripCardProps) {
+export default async function TripCard({ trip, badge }: TripCardProps) {
   const locale = await getUserLocale();
   const dict = await getDictionary(locale);
   const t = (key: string) => (dict as Record<string, string>)[key] ?? key;
 
   return (
-    <div className="group rounded-2xl border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[hsl(var(--ocean)/0.2)]">
+    <div className="group relative rounded-2xl border border-border bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[hsl(var(--ocean)/0.2)]">
+      {badge && (
+        <span className="absolute top-3 right-3 text-[10px] font-medium font-body uppercase tracking-wide rounded-full border border-[hsl(var(--ocean)/0.15)] bg-[hsl(var(--ocean-light)/0.3)] text-[hsl(var(--ocean))] px-2 py-0.5">
+          {badge}
+        </span>
+      )}
       <Link href={`/trips/${trip.id}/edit`} className="block">
         <h3 className="font-display text-lg font-bold text-foreground group-hover:text-[hsl(var(--ocean))] transition-colors">
           {trip.title}
