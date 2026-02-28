@@ -12,7 +12,9 @@ export async function getUserPlanName(userId: string): Promise<string> {
     .eq("id", userId)
     .single();
 
-  return (data?.plan as { name: string } | null)?.name ?? "free";
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const plan = data?.plan as any;
+  return plan?.name ?? "free";
 }
 
 /**

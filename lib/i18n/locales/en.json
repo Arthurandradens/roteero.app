@@ -56,6 +56,8 @@
   "pricing.featureSplitCosts": "Split costs per person",
   "pricing.featureThemes": "Custom themes",
   "pricing.featureExport": "Export to PDF",
+  "pricing.featureLimitedTrips": "Up to 5 trips",
+  "pricing.featureAiGeneration": "AI trip generation",
   "pricing.featureEverythingFree": "Everything in Free",
 
   "dashboard.yourTrips": "Your Trips",
@@ -152,7 +154,7 @@
   "wizard.budgetMidRange": "Mid-range",
   "wizard.budgetLuxury": "Luxury",
   "wizard.generatingTitle": "Creating your trip...",
-  "wizard.generatingSubtitle": "Our AI is crafting a personalized itinerary just for you. This usually takes 10-20 seconds.",
+  "wizard.generatingSubtitle": "Our AI is crafting a personalized itinerary just for you. This usually takes 1 minute.",
   "wizard.previewSubtitle": "Your trip to {destination} is ready!",
   "wizard.dayN": "Day {n}",
   "wizard.moreActivities": "more activities",

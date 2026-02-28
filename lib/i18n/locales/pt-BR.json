@@ -56,6 +56,8 @@
   "pricing.featureSplitCosts": "Divida custos por pessoa",
   "pricing.featureThemes": "Temas personalizados",
   "pricing.featureExport": "Exportar para PDF",
+  "pricing.featureLimitedTrips": "Até 5 viagens",
+  "pricing.featureAiGeneration": "Geração de viagem com IA",
   "pricing.featureEverythingFree": "Tudo do plano Grátis",
 
   "dashboard.yourTrips": "Suas Viagens",
@@ -152,7 +154,7 @@
   "wizard.budgetMidRange": "Intermediário",
   "wizard.budgetLuxury": "Luxo",
   "wizard.generatingTitle": "Criando sua viagem...",
-  "wizard.generatingSubtitle": "Nossa IA está montando um roteiro personalizado para você. Isso geralmente leva 10-20 segundos.",
+  "wizard.generatingSubtitle": "Nossa IA está montando um roteiro personalizado para você. Isso geralmente leva 1 minuto.",
   "wizard.previewSubtitle": "Sua viagem para {destination} está pronta!",
   "wizard.dayN": "Dia {n}",
   "wizard.moreActivities": "mais atividades",
