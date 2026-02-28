@@ -26,13 +26,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Plan check
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("plan")
-      .eq("id", user.id)
-      .single();
-
-    if (profile?.plan !== "pro") {
+    const { hasFeature } = await import("@/lib/plans");
+    const canGenerate = await hasFeature(user.id, "ai_generation");
+    if (!canGenerate) {
       return NextResponse.json({ error: "Pro plan required" }, { status: 403 });
     }
 
