@@ -18,6 +18,12 @@ export default async function DashboardPage() {
     .eq("owner_id", user!.id)
     .order("created_at", { ascending: false });
 
+  const { data: sharedTripsData } = await supabase
+    .from("trip_members")
+    .select("role, trip:trips(*)")
+    .eq("user_id", user!.id)
+    .not("accepted_at", "is", null);
+
   const locale = await getUserLocale();
   const dict = await getDictionary(locale);
   const t = (key: string) => (dict as Record<string, string>)[key] ?? key;
@@ -54,6 +60,26 @@ export default async function DashboardPage() {
               </Button>
             </Link>
           </div>
+        )}
+
+        {sharedTripsData && sharedTripsData.length > 0 && (
+          <>
+            <h2 className="text-2xl font-display font-bold text-foreground mt-12 mb-6">
+              {t("dashboard.sharedWithMe")}
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {sharedTripsData.map((member) => {
+                const trip = member.trip as unknown as Trip;
+                return (
+                  <TripCard
+                    key={trip.id}
+                    trip={trip}
+                    badge={member.role}
+                  />
+                );
+              })}
+            </div>
+          </>
         )}
       </main>
     </div>

@@ -72,6 +72,51 @@ export interface TripMember {
   accepted_at: string | null;
 }
 
+export interface TripInvitation {
+  id: string;
+  trip_id: string;
+  invited_by: string;
+  email: string;
+  role: "viewer" | "editor";
+  token: string;
+  status: "pending" | "accepted" | "revoked";
+  created_at: string;
+  accepted_at: string | null;
+}
+
+export interface ActivityComment {
+  id: string;
+  activity_id: string;
+  user_id: string;
+  content: string;
+  created_at: string;
+}
+
+export interface ActivityVote {
+  id: string;
+  activity_id: string;
+  user_id: string;
+  vote: boolean;
+  created_at: string;
+}
+
+export interface ActivityCommentWithProfile extends ActivityComment {
+  profile: Pick<Profile, "display_name" | "avatar_url">;
+}
+
+export interface ActivityVoteSummary {
+  activity_id: string;
+  interested: number;
+  not_interested: number;
+  user_vote: boolean | null;
+}
+
+export type TripRole = "owner" | "editor" | "viewer";
+
+export interface TripMemberWithProfile extends TripMember {
+  profile: Pick<Profile, "display_name" | "avatar_url">;
+}
+
 export interface TripSection {
   id: string;
   trip_id: string;
