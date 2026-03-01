@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Check, Luggage } from "lucide-react";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 const initialItems = [
   { id: "casaco", label: "Casaco pesado", emoji: "🧥" },
@@ -16,13 +16,17 @@ const initialItems = [
 ];
 
 const ChecklistSection = () => {
-  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [checkedArray, setCheckedArray] = useLocalStorage<string[]>(
+    "checklist_home",
+    []
+  );
+  const checked = new Set(checkedArray);
 
   const toggle = (id: string) => {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
+    setCheckedArray((prev) => {
+      const set = new Set(prev);
+      set.has(id) ? set.delete(id) : set.add(id);
+      return Array.from(set);
     });
   };
 
