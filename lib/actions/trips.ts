@@ -92,6 +92,7 @@ export async function saveGeneratedTrip(data: {
       description: string;
       maps_query: string;
       place_id: string | null;
+      photo_name: string | null;
     }>;
   }>;
   checklist: Array<{ emoji: string; label: string }>;
@@ -156,6 +157,7 @@ export async function saveGeneratedTrip(data: {
         description: act.description,
         maps_query: act.maps_query,
         place_id: act.place_id,
+        photo_name: act.photo_name,
         position: actIdx,
       }));
       await supabase.from("activities").insert(activities);

@@ -1,6 +1,7 @@
 interface PlaceResult {
   place_id: string;
   formatted_address: string;
+  photo_name: string | null;
 }
 
 export async function lookupPlace(query: string): Promise<PlaceResult | null> {
@@ -15,7 +16,7 @@ export async function lookupPlace(query: string): Promise<PlaceResult | null> {
         headers: {
           "Content-Type": "application/json",
           "X-Goog-Api-Key": apiKey,
-          "X-Goog-FieldMask": "places.id,places.formattedAddress",
+          "X-Goog-FieldMask": "places.id,places.formattedAddress,places.photos",
         },
         body: JSON.stringify({ textQuery: query }),
       }
@@ -30,6 +31,7 @@ export async function lookupPlace(query: string): Promise<PlaceResult | null> {
     return {
       place_id: place.id,
       formatted_address: place.formattedAddress,
+      photo_name: place.photos?.[0]?.name ?? null,
     };
   } catch {
     return null;
@@ -57,6 +59,7 @@ export async function enrichActivitiesWithPlaces(
       description: string;
       maps_query: string;
       place_id: string | null;
+      photo_name: string | null;
     }>;
   }>
 > {
@@ -73,6 +76,7 @@ export async function enrichActivitiesWithPlaces(
           description: act.description,
           maps_query: act.place_query,
           place_id: place?.place_id || null,
+          photo_name: place?.photo_name || null,
         };
       })
     );

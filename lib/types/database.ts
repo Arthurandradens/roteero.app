@@ -142,6 +142,7 @@ export interface Activity {
   description: string;
   maps_query: string;
   place_id: string | null;
+  photo_name: string | null;
   position: number;
 }
 
