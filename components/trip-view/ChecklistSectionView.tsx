@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { Check } from "lucide-react";
 import type { ChecklistItem } from "@/lib/types/database";
 import { useTranslation } from "@/lib/i18n/context";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 interface ChecklistSectionViewProps {
   items: ChecklistItem[];
@@ -11,15 +11,20 @@ interface ChecklistSectionViewProps {
 
 export default function ChecklistSectionView({ items }: ChecklistSectionViewProps) {
   const { t } = useTranslation();
-  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const tripId = items[0]?.trip_id ?? "unknown";
+  const [checkedArray, setCheckedArray] = useLocalStorage<string[]>(
+    `checklist_${tripId}`,
+    []
+  );
+  const checked = new Set(checkedArray);
 
   if (items.length === 0) return null;
 
   const toggle = (id: string) => {
-    setChecked((prev) => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
+    setCheckedArray((prev) => {
+      const set = new Set(prev);
+      set.has(id) ? set.delete(id) : set.add(id);
+      return Array.from(set);
     });
   };
 
