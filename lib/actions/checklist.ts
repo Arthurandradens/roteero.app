@@ -30,7 +30,6 @@ export async function updateChecklistItem(
 ) {
   const supabase = await createClient();
   await supabase.from("checklist_items").update(data).eq("id", itemId);
-  revalidatePath(`/trips/${tripId}/edit`);
 }
 
 export async function removeChecklistItem(itemId: string, tripId: string) {

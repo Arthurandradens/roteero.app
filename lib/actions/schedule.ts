@@ -59,7 +59,6 @@ export async function updateActivity(
 ) {
   const supabase = await createClient();
   await supabase.from("activities").update(data).eq("id", activityId);
-  revalidatePath(`/trips/${tripId}/edit`);
 }
 
 export async function removeActivity(activityId: string, tripId: string) {

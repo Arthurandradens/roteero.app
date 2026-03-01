@@ -76,7 +76,6 @@ export async function updateTrip(
 ) {
   const supabase = await createClient();
   await supabase.from("trips").update(data).eq("id", tripId);
-  revalidatePath(`/trips/${tripId}/edit`);
 }
 
 export async function saveGeneratedTrip(data: {

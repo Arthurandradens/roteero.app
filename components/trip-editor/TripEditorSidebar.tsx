@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Link2, Check, Trash2 } from "lucide-react";
-import { updateTrip, toggleSection, deleteTrip } from "@/lib/actions/trips";
+import { deleteTrip } from "@/lib/actions/trips";
+import { useAutoSave } from "@/hooks/use-auto-save";
+import { SaveIndicator } from "@/components/ui/save-indicator";
 import type { Trip, TripSection, TripMemberWithProfile, TripInvitation, TripRole } from "@/lib/types/database";
 import { useTranslation } from "@/lib/i18n/context";
 import MembersSection from "./MembersSection";
@@ -27,9 +29,39 @@ interface Props {
   role: TripRole;
 }
 
-export default function TripEditorSidebar({ trip, sections, members, pendingInvitations, role }: Props) {
+export default function TripEditorSidebar({ trip, sections: initialSections, members, pendingInvitations, role }: Props) {
   const [copied, setCopied] = useState(false);
+  const [title, setTitle] = useState(trip.title);
+  const [destination, setDestination] = useState(trip.destination);
+  const [startDate, setStartDate] = useState(trip.start_date);
+  const [endDate, setEndDate] = useState(trip.end_date);
+  const [localSections, setLocalSections] = useState(initialSections);
   const { t } = useTranslation();
+
+  const { queueSave, status } = useAutoSave({
+    endpoint: "/api/trips/update",
+    id: trip.id,
+  });
+
+  const handleToggleSection = (sectionId: string, enabled: boolean) => {
+    // Optimistic update
+    setLocalSections((prev) =>
+      prev.map((s) => (s.id === sectionId ? { ...s, enabled } : s))
+    );
+
+    // Fire and forget
+    fetch("/api/sections/toggle", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sectionId, enabled }),
+    });
+  };
+
+  const handleDateChange = (range: { start_date: string | null; end_date: string | null }) => {
+    setStartDate(range.start_date);
+    setEndDate(range.end_date);
+    queueSave(range);
+  };
 
   const copyShareLink = () => {
     navigator.clipboard.writeText(`${window.location.origin}/t/${trip.share_slug}`);
@@ -42,32 +74,41 @@ export default function TripEditorSidebar({ trip, sections, members, pendingInvi
       {role !== "viewer" && (
         <>
           <div className="space-y-4">
-            <h2 className="font-display font-bold text-lg text-foreground">{t("editor.tripSettings")}</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="font-display font-bold text-lg text-foreground">{t("editor.tripSettings")}</h2>
+              <SaveIndicator status={status} />
+            </div>
 
             <div className="space-y-2">
               <Label className="font-body text-sm">{t("editor.title")}</Label>
               <Input
-                defaultValue={trip.title}
+                value={title}
                 className="font-body"
-                onBlur={(e) => updateTrip(trip.id, { title: e.target.value })}
+                onChange={(e) => {
+                  setTitle(e.target.value);
+                  queueSave({ title: e.target.value });
+                }}
               />
             </div>
 
             <div className="space-y-2">
               <Label className="font-body text-sm">{t("editor.destination")}</Label>
               <Input
-                defaultValue={trip.destination}
+                value={destination}
                 className="font-body"
-                onBlur={(e) => updateTrip(trip.id, { destination: e.target.value })}
+                onChange={(e) => {
+                  setDestination(e.target.value);
+                  queueSave({ destination: e.target.value });
+                }}
               />
             </div>
 
             <div className="space-y-1">
               <Label className="font-body text-xs">{t("editor.dates") ?? "Dates"}</Label>
               <DateRangePicker
-                startDate={trip.start_date}
-                endDate={trip.end_date}
-                onRangeChange={(range) => updateTrip(trip.id, range)}
+                startDate={startDate}
+                endDate={endDate}
+                onRangeChange={handleDateChange}
                 startLabel={t("editor.start")}
                 endLabel={t("editor.end")}
               />
@@ -78,12 +119,12 @@ export default function TripEditorSidebar({ trip, sections, members, pendingInvi
 
           <div className="space-y-3">
             <h3 className="font-display font-bold text-sm text-foreground">{t("editor.sections")}</h3>
-            {sections.map((section) => (
+            {localSections.map((section) => (
               <div key={section.id} className="flex items-center justify-between">
                 <Label className="font-body text-sm">{t(sectionTypeKeys[section.type] ?? section.type)}</Label>
                 <Switch
-                  defaultChecked={section.enabled}
-                  onCheckedChange={(checked) => toggleSection(section.id, trip.id, checked)}
+                  checked={section.enabled}
+                  onCheckedChange={(checked) => handleToggleSection(section.id, checked)}
                 />
               </div>
             ))}

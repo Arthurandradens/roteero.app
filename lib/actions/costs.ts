@@ -30,7 +30,6 @@ export async function updateCostItem(
 ) {
   const supabase = await createClient();
   await supabase.from("cost_items").update(data).eq("id", itemId);
-  revalidatePath(`/trips/${tripId}/edit`);
 }
 
 export async function removeCostItem(itemId: string, tripId: string) {

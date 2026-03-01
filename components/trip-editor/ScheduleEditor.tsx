@@ -1,14 +1,115 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Plus, Trash2, Clock, MapPin, Pencil, Check } from "lucide-react";
-import { addDay, removeDay, addActivity, updateActivity, removeActivity } from "@/lib/actions/schedule";
+import { addDay, removeDay, addActivity, removeActivity } from "@/lib/actions/schedule";
+import { useAutoSave, createFlushRegistry } from "@/hooks/use-auto-save";
+import { SaveIndicator } from "@/components/ui/save-indicator";
 import ActivityFeedback from "./ActivityFeedback";
 import type { TripDayWithActivities, ActivityCommentWithProfile, ActivityVoteSummary, TripRole } from "@/lib/types/database";
+import type { FlushRegistry, SaveStatus } from "@/hooks/use-auto-save";
 import { useTranslation } from "@/lib/i18n/context";
+
+interface Activity {
+  id: string;
+  time: string;
+  title: string;
+  location: string;
+  description: string;
+  maps_query: string;
+  place_id: string | null;
+}
+
+function ActivityEditRow({
+  activity,
+  tripId,
+  flushRegistry,
+  setRowStatuses,
+}: {
+  activity: Activity;
+  tripId: string;
+  flushRegistry: FlushRegistry;
+  setRowStatuses: React.Dispatch<React.SetStateAction<Record<string, SaveStatus>>>;
+}) {
+  const [time, setTime] = useState(activity.time);
+  const [title, setTitle] = useState(activity.title);
+  const [location, setLocation] = useState(activity.location);
+  const [description, setDescription] = useState(activity.description);
+  const { queueSave, flush, status } = useAutoSave({
+    endpoint: "/api/activities/update",
+    id: activity.id,
+  });
+
+  useEffect(() => {
+    setRowStatuses((prev) => ({ ...prev, [activity.id]: status }));
+  }, [status, activity.id, setRowStatuses]);
+
+  useEffect(() => {
+    return flushRegistry.register(flush);
+  }, [flushRegistry, flush]);
+
+  return (
+    <div className="px-5 py-4 space-y-2">
+      <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 shrink-0">
+          <Clock className="w-4 h-4 text-[hsl(var(--ocean))]" />
+          <Input
+            value={time}
+            className="font-body text-sm w-20 h-10"
+            placeholder="HH:MM"
+            onChange={(e) => {
+              setTime(e.target.value);
+              queueSave({ time: e.target.value });
+            }}
+          />
+        </div>
+        <Input
+          value={title}
+          className="font-body font-semibold h-10"
+          placeholder="Activity title"
+          onChange={(e) => {
+            setTitle(e.target.value);
+            queueSave({ title: e.target.value });
+          }}
+        />
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-destructive hover:text-destructive shrink-0"
+          onClick={() => removeActivity(activity.id, tripId)}
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+        </Button>
+      </div>
+      <div className="flex items-center gap-3 pl-9">
+        <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+        <Input
+          value={location}
+          className="font-body text-sm h-10"
+          placeholder="Location"
+          onChange={(e) => {
+            setLocation(e.target.value);
+            queueSave({ location: e.target.value });
+          }}
+        />
+      </div>
+      <div className="pl-9">
+        <Input
+          value={description}
+          className="font-body text-sm h-10 text-muted-foreground"
+          placeholder="Description"
+          onChange={(e) => {
+            setDescription(e.target.value);
+            queueSave({ description: e.target.value });
+          }}
+        />
+      </div>
+    </div>
+  );
+}
 
 interface Props {
   tripId: string;
@@ -23,11 +124,31 @@ export default function ScheduleEditor({ tripId, days, role, currentUserId, vote
   const { t } = useTranslation();
   const isViewer = role === "viewer";
   const [editing, setEditing] = useState(false);
+  const [rowStatuses, setRowStatuses] = useState<Record<string, SaveStatus>>({});
+  const flushRegistry = useMemo(() => createFlushRegistry(), []);
+
+  const aggregateStatus: SaveStatus = Object.values(rowStatuses).some((s) => s === "error")
+    ? "error"
+    : Object.values(rowStatuses).some((s) => s === "saving")
+      ? "saving"
+      : Object.values(rowStatuses).some((s) => s === "pending")
+        ? "pending"
+        : Object.values(rowStatuses).some((s) => s === "saved")
+          ? "saved"
+          : "idle";
+
+  const handleDone = async () => {
+    await flushRegistry.flushAll();
+    setEditing(false);
+  };
 
   return (
     <section>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-2xl font-display font-bold text-foreground">{t("editor.schedule")}</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-2xl font-display font-bold text-foreground">{t("editor.schedule")}</h2>
+          {editing && <SaveIndicator status={aggregateStatus} />}
+        </div>
         <div className="flex items-center gap-2">
           {editing && (
             <Button
@@ -45,7 +166,7 @@ export default function ScheduleEditor({ tripId, days, role, currentUserId, vote
               size="sm"
               variant={editing ? "default" : "ghost"}
               className="font-body"
-              onClick={() => setEditing(!editing)}
+              onClick={editing ? handleDone : () => setEditing(true)}
             >
               {editing ? (
                 <><Check className="w-4 h-4 mr-1" />{t("editor.done")}</>
@@ -91,73 +212,33 @@ export default function ScheduleEditor({ tripId, days, role, currentUserId, vote
 
                 return (
                   <div key={act.id}>
-                    <div className="px-5 py-4 space-y-2">
-                      {editing ? (
-                        <>
-                          <div className="flex items-center gap-3">
-                            <div className="flex items-center gap-1 shrink-0">
-                              <Clock className="w-4 h-4 text-[hsl(var(--ocean))]" />
-                              <Input
-                                defaultValue={act.time}
-                                className="font-body text-sm w-20 h-10"
-                                placeholder="HH:MM"
-                                onBlur={(e) => updateActivity(act.id, tripId, { time: e.target.value })}
-                              />
-                            </div>
-                            <Input
-                              defaultValue={act.title}
-                              className="font-body font-semibold h-10"
-                              placeholder="Activity title"
-                              onBlur={(e) => updateActivity(act.id, tripId, { title: e.target.value })}
-                            />
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-destructive hover:text-destructive shrink-0"
-                              onClick={() => removeActivity(act.id, tripId)}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
+                    {editing ? (
+                      <ActivityEditRow
+                        activity={act}
+                        tripId={tripId}
+                        flushRegistry={flushRegistry}
+                        setRowStatuses={setRowStatuses}
+                      />
+                    ) : (
+                      <div className="px-5 py-4 space-y-2">
+                        <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <Clock className="w-4 h-4 text-[hsl(var(--ocean))]" />
+                            <span className="font-body text-sm font-medium text-[hsl(var(--ocean))] w-14">{act.time}</span>
                           </div>
-                          <div className="flex items-center gap-3 pl-9">
+                          <span className="font-body font-semibold text-foreground">{act.title}</span>
+                        </div>
+                        {act.location && (
+                          <div className="flex items-center gap-1.5 pl-[4.5rem]">
                             <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                            <Input
-                              defaultValue={act.location}
-                              className="font-body text-sm h-10"
-                              placeholder="Location"
-                              onBlur={(e) => updateActivity(act.id, tripId, { location: e.target.value })}
-                            />
+                            <span className="font-body text-sm text-muted-foreground">{act.location}</span>
                           </div>
-                          <div className="pl-9">
-                            <Input
-                              defaultValue={act.description}
-                              className="font-body text-sm h-10 text-muted-foreground"
-                              placeholder="Description"
-                              onBlur={(e) => updateActivity(act.id, tripId, { description: e.target.value })}
-                            />
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <div className="flex items-center gap-3">
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <Clock className="w-4 h-4 text-[hsl(var(--ocean))]" />
-                              <span className="font-body text-sm font-medium text-[hsl(var(--ocean))] w-14">{act.time}</span>
-                            </div>
-                            <span className="font-body font-semibold text-foreground">{act.title}</span>
-                          </div>
-                          {act.location && (
-                            <div className="flex items-center gap-1.5 pl-[4.5rem]">
-                              <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                              <span className="font-body text-sm text-muted-foreground">{act.location}</span>
-                            </div>
-                          )}
-                          {act.description && (
-                            <p className="font-body text-sm text-muted-foreground pl-[4.5rem]">{act.description}</p>
-                          )}
-                        </>
-                      )}
-                    </div>
+                        )}
+                        {act.description && (
+                          <p className="font-body text-sm text-muted-foreground pl-[4.5rem]">{act.description}</p>
+                        )}
+                      </div>
+                    )}
                     {voteSummary && comments && (
                       <ActivityFeedback
                         activityId={act.id}
