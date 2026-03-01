@@ -224,12 +224,12 @@ export default function ScheduleEditor({ tripId, days, role, currentUserId, vote
                     ) : (
                       <div className="px-5 py-4 flex gap-4">
                         {act.photo_name && (
-                          <div className="shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-muted">
+                          <div className="shrink-0 w-24 self-stretch rounded-lg overflow-hidden bg-muted">
                             <Image
-                              src={`/api/places/photo?name=${encodeURIComponent(act.photo_name)}&maxWidth=128`}
+                              src={`/api/places/photo?name=${encodeURIComponent(act.photo_name)}&maxWidth=256`}
                               alt={act.title}
-                              width={64}
-                              height={64}
+                              width={96}
+                              height={96}
                               className="w-full h-full object-cover"
                             />
                           </div>

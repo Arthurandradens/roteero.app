@@ -151,15 +151,15 @@ const ScheduleSection = () => (
                 {day.activities.map((act) => (
                   <div
                     key={act.time + act.title}
-                    className="group px-6 py-4 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5 transition-colors hover:bg-[hsl(var(--ocean-light)/0.2)]"
+                    className="group px-6 py-4 flex flex-col sm:flex-row sm:items-stretch gap-3 sm:gap-5 transition-colors hover:bg-[hsl(var(--ocean-light)/0.2)]"
                   >
                     {act.photoName && (
-                      <div className="shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-muted">
+                      <div className="shrink-0 w-24 self-stretch rounded-lg overflow-hidden bg-muted">
                         <Image
-                          src={`/api/places/photo?name=${encodeURIComponent(act.photoName)}&maxWidth=128`}
+                          src={`/api/places/photo?name=${encodeURIComponent(act.photoName)}&maxWidth=256`}
                           alt={act.title}
-                          width={64}
-                          height={64}
+                          width={96}
+                          height={96}
                           className="w-full h-full object-cover"
                         />
                       </div>
