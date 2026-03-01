@@ -57,49 +57,50 @@ export default function ScheduleSectionView({ days, labels, locale }: ScheduleSe
                 {day.activities.map((act) => (
                   <div
                     key={act.id}
-                    className="px-6 py-5 flex flex-col sm:flex-row sm:items-stretch gap-3 sm:gap-5 hover:bg-muted/30 transition-colors"
+                    className="flex flex-row items-stretch hover:bg-muted/30 transition-colors"
                   >
                     {act.photo_name && (
-                      <div className="shrink-0 w-24 self-stretch rounded-lg overflow-hidden bg-muted">
+                      <div className="shrink-0 w-28 relative overflow-hidden bg-muted">
                         <Image
                           src={`/api/places/photo?name=${encodeURIComponent(act.photo_name)}&maxWidth=256`}
                           alt={act.title}
-                          width={96}
-                          height={96}
-                          className="w-full h-full object-cover"
+                          fill
+                          className="object-cover"
                         />
                       </div>
                     )}
-                    <div className="flex items-center gap-2 shrink-0 text-sm text-muted-foreground font-body">
-                      <Clock className="w-4 h-4 text-primary" />
-                      {act.time}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-body font-semibold text-foreground">
-                        {act.title}
-                      </h4>
-                      {act.location && (
-                        <div className="flex items-center gap-1 text-sm text-muted-foreground mt-0.5">
-                          <MapPin className="w-3.5 h-3.5" />
-                          {act.location}
-                        </div>
+                    <div className="flex-1 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5 px-6 py-5">
+                      <div className="flex items-center gap-2 shrink-0 text-sm text-muted-foreground font-body">
+                        <Clock className="w-4 h-4 text-primary" />
+                        {act.time}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-body font-semibold text-foreground">
+                          {act.title}
+                        </h4>
+                        {act.location && (
+                          <div className="flex items-center gap-1 text-sm text-muted-foreground mt-0.5">
+                            <MapPin className="w-3.5 h-3.5" />
+                            {act.location}
+                          </div>
+                        )}
+                        {act.description && (
+                          <p className="text-sm text-muted-foreground mt-1">
+                            {act.description}
+                          </p>
+                        )}
+                      </div>
+                      {act.maps_query && (
+                        <a
+                          href={buildMapsUrl(act.place_id ?? null, act.maps_query)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sm font-body font-medium text-primary hover:text-ocean-deep transition-colors shrink-0"
+                        >
+                          {labels.maps} <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
                       )}
-                      {act.description && (
-                        <p className="text-sm text-muted-foreground mt-1">
-                          {act.description}
-                        </p>
-                      )}
                     </div>
-                    {act.maps_query && (
-                      <a
-                        href={buildMapsUrl(act.place_id ?? null, act.maps_query)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm font-body font-medium text-primary hover:text-ocean-deep transition-colors shrink-0"
-                      >
-                        {labels.maps} <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
                   </div>
                 ))}
               </div>

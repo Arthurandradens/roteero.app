@@ -151,50 +151,51 @@ const ScheduleSection = () => (
                 {day.activities.map((act) => (
                   <div
                     key={act.time + act.title}
-                    className="group px-6 py-4 flex flex-col sm:flex-row sm:items-stretch gap-3 sm:gap-5 transition-colors hover:bg-[hsl(var(--ocean-light)/0.2)]"
+                    className="group flex flex-row items-stretch transition-colors hover:bg-[hsl(var(--ocean-light)/0.2)]"
                   >
                     {act.photoName && (
-                      <div className="shrink-0 w-24 self-stretch rounded-lg overflow-hidden bg-muted">
+                      <div className="shrink-0 w-28 relative overflow-hidden bg-muted">
                         <Image
                           src={`/api/places/photo?name=${encodeURIComponent(act.photoName)}&maxWidth=256`}
                           alt={act.title}
-                          width={96}
-                          height={96}
-                          className="w-full h-full object-cover"
+                          fill
+                          className="object-cover"
                         />
                       </div>
                     )}
-                    {/* Time */}
-                    <div className="flex items-center gap-2 shrink-0 min-w-[4.5rem]">
-                      <Clock className="w-3.5 h-3.5 text-[hsl(var(--ocean)/0.6)]" />
-                      <span className="font-body text-sm font-medium tabular-nums text-muted-foreground">
-                        {act.time}
-                      </span>
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-body font-semibold text-foreground leading-snug">
-                        {act.title}
-                      </h4>
-                      <div className="flex items-center gap-1 text-sm text-muted-foreground/80 mt-0.5">
-                        <MapPin className="w-3 h-3 shrink-0" />
-                        <span className="truncate">{act.location}</span>
+                    <div className="flex-1 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5 px-6 py-4">
+                      {/* Time */}
+                      <div className="flex items-center gap-2 shrink-0 min-w-[4.5rem]">
+                        <Clock className="w-3.5 h-3.5 text-[hsl(var(--ocean)/0.6)]" />
+                        <span className="font-body text-sm font-medium tabular-nums text-muted-foreground">
+                          {act.time}
+                        </span>
                       </div>
-                      <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-                        {act.description}
-                      </p>
-                    </div>
 
-                    {/* Maps link */}
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${act.mapsQuery}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-body font-medium text-[hsl(var(--ocean))] opacity-60 transition-opacity group-hover:opacity-100 shrink-0 rounded-full border border-[hsl(var(--ocean)/0.15)] bg-[hsl(var(--ocean-light)/0.3)] px-3 py-1"
-                    >
-                      Maps <ExternalLink className="w-3 h-3" />
-                    </a>
+                      {/* Content */}
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-body font-semibold text-foreground leading-snug">
+                          {act.title}
+                        </h4>
+                        <div className="flex items-center gap-1 text-sm text-muted-foreground/80 mt-0.5">
+                          <MapPin className="w-3 h-3 shrink-0" />
+                          <span className="truncate">{act.location}</span>
+                        </div>
+                        <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                          {act.description}
+                        </p>
+                      </div>
+
+                      {/* Maps link */}
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${act.mapsQuery}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-body font-medium text-[hsl(var(--ocean))] opacity-60 transition-opacity group-hover:opacity-100 shrink-0 rounded-full border border-[hsl(var(--ocean)/0.15)] bg-[hsl(var(--ocean-light)/0.3)] px-3 py-1"
+                      >
+                        Maps <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
                   </div>
                 ))}
               </div>

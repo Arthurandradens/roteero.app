@@ -222,19 +222,18 @@ export default function ScheduleEditor({ tripId, days, role, currentUserId, vote
                         setRowStatuses={setRowStatuses}
                       />
                     ) : (
-                      <div className="px-5 py-4 flex gap-4">
+                      <div className="flex flex-row items-stretch">
                         {act.photo_name && (
-                          <div className="shrink-0 w-24 self-stretch rounded-lg overflow-hidden bg-muted">
+                          <div className="shrink-0 w-28 relative overflow-hidden bg-muted">
                             <Image
                               src={`/api/places/photo?name=${encodeURIComponent(act.photo_name)}&maxWidth=256`}
                               alt={act.title}
-                              width={96}
-                              height={96}
-                              className="w-full h-full object-cover"
+                              fill
+                              className="object-cover"
                             />
                           </div>
                         )}
-                        <div className="flex-1 space-y-2">
+                        <div className="flex-1 space-y-2 px-5 py-4">
                           <div className="flex items-center gap-3">
                             <div className="flex items-center gap-1.5 shrink-0">
                               <Clock className="w-4 h-4 text-[hsl(var(--ocean))]" />
