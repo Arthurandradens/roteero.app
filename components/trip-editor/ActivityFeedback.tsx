@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ThumbsUp, ThumbsDown, MessageCircle, Send, Trash2 } from "lucide-react";
-import { toggleVote, addComment, deleteComment } from "@/lib/actions/feedback";
 import type { ActivityVoteSummary, ActivityCommentWithProfile } from "@/lib/types/database";
 import { useTranslation } from "@/lib/i18n/context";
+import { useCurrentUser } from "@/lib/user-context";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 interface Props {
   activityId: string;
@@ -19,33 +20,100 @@ interface Props {
 export default function ActivityFeedback({
   activityId,
   tripId,
-  voteSummary,
-  comments,
+  voteSummary: initialVoteSummary,
+  comments: initialComments,
   currentUserId,
 }: Props) {
   const { t } = useTranslation();
-  const [showComments, setShowComments] = useState(false);
-  const [commentText, setCommentText] = useState("");
-  const [isPending, startTransition] = useTransition();
+  const currentUserData = useCurrentUser();
+  const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
+
+  const [showComments, setShowComments] = useLocalStorage<boolean>(
+    `feedback_comments_${activityId}`,
+    false
+  );
+  const [commentText, setCommentText, clearCommentText] = useLocalStorage<string>(
+    `feedback_draft_${activityId}`,
+    "",
+    { expiry: TWENTY_FOUR_HOURS }
+  );
+
+  // Optimistic local state
+  const [userVote, setUserVote] = useLocalStorage<boolean | null>(
+    `feedback_vote_${activityId}`,
+    initialVoteSummary.user_vote
+  );
+  const [interested, setInterested] = useState(initialVoteSummary.interested);
+  const [notInterested, setNotInterested] = useState(initialVoteSummary.not_interested);
+  const [localComments, setLocalComments] = useState(initialComments);
 
   const handleVote = (vote: boolean) => {
-    startTransition(() => {
-      toggleVote(activityId, vote, tripId);
+    // Optimistic update
+    if (userVote === vote) {
+      // Toggle off
+      setUserVote(null);
+      if (vote) setInterested((n) => n - 1);
+      else setNotInterested((n) => n - 1);
+    } else {
+      // If switching from other vote, decrement old
+      if (userVote === true) setInterested((n) => n - 1);
+      if (userVote === false) setNotInterested((n) => n - 1);
+      // Set new vote
+      setUserVote(vote);
+      if (vote) setInterested((n) => n + 1);
+      else setNotInterested((n) => n + 1);
+    }
+
+    // Fire and forget
+    fetch("/api/feedback/vote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ activityId, vote }),
     });
   };
 
   const handleAddComment = () => {
     const text = commentText.trim();
     if (!text) return;
-    setCommentText("");
-    startTransition(() => {
-      addComment(activityId, text, tripId);
-    });
+
+    const tempId = `temp-${Date.now()}`;
+    const optimisticComment: ActivityCommentWithProfile = {
+      id: tempId,
+      activity_id: activityId,
+      user_id: currentUserId,
+      content: text,
+      created_at: new Date().toISOString(),
+      profile: {
+        display_name: currentUserData?.display_name ?? null,
+        avatar_url: currentUserData?.avatar_url ?? null,
+      },
+    };
+
+    setLocalComments((prev) => [optimisticComment, ...prev]);
+    clearCommentText();
+
+    fetch("/api/feedback/comment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ activityId, content: text }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        // Replace temp ID with real ID
+        setLocalComments((prev) =>
+          prev.map((c) => (c.id === tempId ? { ...c, id: data.id, created_at: data.created_at } : c))
+        );
+      });
   };
 
   const handleDeleteComment = (commentId: string) => {
-    startTransition(() => {
-      deleteComment(commentId, tripId);
+    // Optimistic remove
+    setLocalComments((prev) => prev.filter((c) => c.id !== commentId));
+
+    fetch("/api/feedback/comment-delete", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ commentId }),
     });
   };
 
@@ -56,11 +124,8 @@ export default function ActivityFeedback({
     }
   };
 
-  const userVote = voteSummary.user_vote;
-
   return (
     <div className="border-t border-border/50 px-5 py-2">
-      {/* Vote buttons and comment toggle */}
       <div className="flex items-center gap-1">
         <Button
           variant="ghost"
@@ -70,10 +135,9 @@ export default function ActivityFeedback({
               : "text-muted-foreground"
           }`}
           onClick={() => handleVote(true)}
-          disabled={isPending}
         >
           <ThumbsUp className="w-3.5 h-3.5" />
-          {voteSummary.interested}
+          {interested}
         </Button>
 
         <Button
@@ -84,10 +148,9 @@ export default function ActivityFeedback({
               : "text-muted-foreground"
           }`}
           onClick={() => handleVote(false)}
-          disabled={isPending}
         >
           <ThumbsDown className="w-3.5 h-3.5" />
-          {voteSummary.not_interested}
+          {notInterested}
         </Button>
 
         <Button
@@ -98,16 +161,15 @@ export default function ActivityFeedback({
           onClick={() => setShowComments(!showComments)}
         >
           <MessageCircle className="w-3.5 h-3.5" />
-          {comments.length}
+          {localComments.length}
         </Button>
       </div>
 
-      {/* Comment thread */}
       {showComments && (
         <div className="mt-2 space-y-2">
-          {comments.length > 0 && (
+          {localComments.length > 0 && (
             <div className="space-y-2">
-              {comments.map((comment) => (
+              {localComments.map((comment) => (
                 <div key={comment.id} className="flex items-start gap-2">
                   {comment.profile.avatar_url ? (
                     <img
@@ -138,7 +200,6 @@ export default function ActivityFeedback({
                       variant="ghost"
                       className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive shrink-0"
                       onClick={() => handleDeleteComment(comment.id)}
-                      disabled={isPending}
                     >
                       <Trash2 className="w-3 h-3" />
                     </Button>
@@ -148,7 +209,6 @@ export default function ActivityFeedback({
             </div>
           )}
 
-          {/* New comment input */}
           <div className="flex items-center gap-1.5">
             <Input
               value={commentText}
@@ -156,13 +216,12 @@ export default function ActivityFeedback({
               onKeyDown={handleKeyDown}
               placeholder={t("collaboration.addComment")}
               className="h-7 text-xs font-body"
-              disabled={isPending}
             />
             <Button
               variant="ghost"
               className="h-7 px-2 text-primary shrink-0"
               onClick={handleAddComment}
-              disabled={isPending || !commentText.trim()}
+              disabled={!commentText.trim()}
             >
               <Send className="w-3.5 h-3.5" />
             </Button>
