@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,7 @@ interface Activity {
   description: string;
   maps_query: string;
   place_id: string | null;
+  photo_name: string | null;
 }
 
 function ActivityEditRow({
@@ -220,23 +222,36 @@ export default function ScheduleEditor({ tripId, days, role, currentUserId, vote
                         setRowStatuses={setRowStatuses}
                       />
                     ) : (
-                      <div className="px-5 py-4 space-y-2">
-                        <div className="flex items-center gap-3">
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <Clock className="w-4 h-4 text-[hsl(var(--ocean))]" />
-                            <span className="font-body text-sm font-medium text-[hsl(var(--ocean))] w-14">{act.time}</span>
+                      <div className="px-5 py-4 flex gap-4">
+                        {act.photo_name && (
+                          <div className="shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-muted">
+                            <Image
+                              src={`/api/places/photo?name=${encodeURIComponent(act.photo_name)}&maxWidth=128`}
+                              alt={act.title}
+                              width={64}
+                              height={64}
+                              className="w-full h-full object-cover"
+                            />
                           </div>
-                          <span className="font-body font-semibold text-foreground">{act.title}</span>
+                        )}
+                        <div className="flex-1 space-y-2">
+                          <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <Clock className="w-4 h-4 text-[hsl(var(--ocean))]" />
+                              <span className="font-body text-sm font-medium text-[hsl(var(--ocean))] w-14">{act.time}</span>
+                            </div>
+                            <span className="font-body font-semibold text-foreground">{act.title}</span>
+                          </div>
+                          {act.location && (
+                            <div className="flex items-center gap-1.5 pl-[4.5rem]">
+                              <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                              <span className="font-body text-sm text-muted-foreground">{act.location}</span>
+                            </div>
+                          )}
+                          {act.description && (
+                            <p className="font-body text-sm text-muted-foreground pl-[4.5rem]">{act.description}</p>
+                          )}
                         </div>
-                        {act.location && (
-                          <div className="flex items-center gap-1.5 pl-[4.5rem]">
-                            <MapPin className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                            <span className="font-body text-sm text-muted-foreground">{act.location}</span>
-                          </div>
-                        )}
-                        {act.description && (
-                          <p className="font-body text-sm text-muted-foreground pl-[4.5rem]">{act.description}</p>
-                        )}
                       </div>
                     )}
                     {voteSummary && comments && (

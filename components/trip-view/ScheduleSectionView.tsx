@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { MapPin, Clock, ExternalLink } from "lucide-react";
 import type { TripDayWithActivities } from "@/lib/types/database";
 import { buildMapsUrl } from "@/lib/utils";
@@ -58,6 +59,17 @@ export default function ScheduleSectionView({ days, labels, locale }: ScheduleSe
                     key={act.id}
                     className="px-6 py-5 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5 hover:bg-muted/30 transition-colors"
                   >
+                    {act.photo_name && (
+                      <div className="shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-muted">
+                        <Image
+                          src={`/api/places/photo?name=${encodeURIComponent(act.photo_name)}&maxWidth=128`}
+                          alt={act.title}
+                          width={64}
+                          height={64}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
                     <div className="flex items-center gap-2 shrink-0 text-sm text-muted-foreground font-body">
                       <Clock className="w-4 h-4 text-primary" />
                       {act.time}

@@ -1,4 +1,5 @@
 import { MapPin, Clock, ExternalLink } from "lucide-react";
+import Image from "next/image";
 
 interface Activity {
   time: string;
@@ -6,6 +7,7 @@ interface Activity {
   location: string;
   description: string;
   mapsQuery: string;
+  photoName?: string;
 }
 
 interface DaySchedule {
@@ -151,6 +153,17 @@ const ScheduleSection = () => (
                     key={act.time + act.title}
                     className="group px-6 py-4 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5 transition-colors hover:bg-[hsl(var(--ocean-light)/0.2)]"
                   >
+                    {act.photoName && (
+                      <div className="shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-muted">
+                        <Image
+                          src={`/api/places/photo?name=${encodeURIComponent(act.photoName)}&maxWidth=128`}
+                          alt={act.title}
+                          width={64}
+                          height={64}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
                     {/* Time */}
                     <div className="flex items-center gap-2 shrink-0 min-w-[4.5rem]">
                       <Clock className="w-3.5 h-3.5 text-[hsl(var(--ocean)/0.6)]" />
