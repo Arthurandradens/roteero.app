@@ -3,7 +3,7 @@ import {
   MapPin,
   CalendarDays,
   Wallet,
-  Share2,
+
   ArrowRight,
   Compass,
   Globe,
@@ -11,7 +11,7 @@ import {
   Sparkles,
   Users,
   Map,
-  Smartphone,
+
   Copy,
   CheckCircle2,
 } from "lucide-react";
@@ -20,24 +20,6 @@ import { PricingSection } from "@/components/PricingSection";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";
-
-const accentColors = {
-  ocean: {
-    bg: "bg-[hsl(var(--ocean-light))]",
-    text: "text-[hsl(var(--ocean))]",
-    border: "border-[hsl(var(--ocean)/0.2)]",
-  },
-  coral: {
-    bg: "bg-[hsl(15_80%_95%)]",
-    text: "text-[hsl(var(--coral))]",
-    border: "border-[hsl(var(--coral)/0.2)]",
-  },
-  palm: {
-    bg: "bg-[hsl(150_40%_94%)]",
-    text: "text-[hsl(var(--palm))]",
-    border: "border-[hsl(var(--palm)/0.2)]",
-  },
-};
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -244,7 +226,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               {t("home.step1Description")}
             </p>
             <ul className="mt-6 space-y-3">
-              {[t("home.step1Bullet1"), t("home.step1Bullet2"), t("home.step1Bullet3")].map((bullet) => (
+              {[t("home.step1Feature1"), t("home.step1Feature2"), t("home.step1Feature3")].map((bullet) => (
                 <li key={bullet} className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--ocean))]" />
                   <span className="font-body text-sm text-foreground">{bullet}</span>
@@ -426,7 +408,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               {t("home.step2Description")}
             </p>
             <ul className="mt-6 space-y-3">
-              {[t("home.step2Bullet1"), t("home.step2Bullet2"), t("home.step2Bullet3")].map((bullet) => (
+              {[t("home.step2Feature1"), t("home.step2Feature2"), t("home.step2Feature3")].map((bullet) => (
                 <li key={bullet} className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--coral))]" />
                   <span className="font-body text-sm text-foreground">{bullet}</span>
@@ -460,7 +442,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               {t("home.step3Description")}
             </p>
             <ul className="mt-6 space-y-3">
-              {[t("home.step3Bullet1"), t("home.step3Bullet2"), t("home.step3Bullet3")].map((bullet) => (
+              {[t("home.step3Feature1"), t("home.step3Feature2"), t("home.step3Feature3")].map((bullet) => (
                 <li key={bullet} className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--palm))]" />
                   <span className="font-body text-sm text-foreground">{bullet}</span>
@@ -596,7 +578,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               {t("home.step4Description")}
             </p>
             <ul className="mt-6 space-y-3">
-              {[t("home.step4Bullet1"), t("home.step4Bullet2"), t("home.step4Bullet3")].map((bullet) => (
+              {[t("home.step4Feature1"), t("home.step4Feature2"), t("home.step4Feature3")].map((bullet) => (
                 <li key={bullet} className="flex items-start gap-3">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--ocean))]" />
                   <span className="font-body text-sm text-foreground">{bullet}</span>
@@ -610,9 +592,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* Pricing */}
       <ScrollReveal>
-      <section id="pricing">
         <PricingSection locale={locale} t={pricingStrings} />
-      </section>
       </ScrollReveal>
 
       {/* Bottom CTA -- dramatic gradient with depth */}
