@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslation } from "@/lib/i18n/context";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 import WizardStep1 from "./WizardStep1";
 import WizardStep2 from "./WizardStep2";
 import WizardStep3 from "./WizardStep3";
@@ -11,28 +12,51 @@ import type { TripVibe, TripPace, TripBudget, EnrichedTrip } from "@/lib/ai/type
 
 type Step = 1 | 2 | 3 | 4;
 
+const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
+
+interface WizardDraft {
+  step: Step;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  travelers: number;
+  vibes: TripVibe[];
+  pace: TripPace;
+  budget: TripBudget;
+}
+
 export default function TripWizard() {
   const { locale } = useTranslation();
-  const [step, setStep] = useState<Step>(1);
+
+  const [draft, setDraft, clearDraft] = useLocalStorage<WizardDraft>(
+    "wizard_draft",
+    {
+      step: 1,
+      destination: "",
+      startDate: "",
+      endDate: "",
+      travelers: 2,
+      vibes: [],
+      pace: "balanced",
+      budget: "mid-range",
+    },
+    { expiry: TWENTY_FOUR_HOURS }
+  );
+
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  // Step 1 state
-  const [destination, setDestination] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
-  const [travelers, setTravelers] = useState(2);
-
-  // Step 2 state
-  const [vibes, setVibes] = useState<TripVibe[]>([]);
-  const [pace, setPace] = useState<TripPace>("balanced");
-  const [budget, setBudget] = useState<TripBudget>("mid-range");
-
-  // Step 4 state
   const [generatedTrip, setGeneratedTrip] = useState<EnrichedTrip | null>(null);
 
+  const { destination, startDate, endDate, travelers, vibes, pace, budget } = draft;
+  // Don't restore into step 3 (loading) or 4 (preview) — no generatedTrip data
+  const step = draft.step >= 3 && !generatedTrip ? (2 as Step) : draft.step;
+
+  const updateDraft = (updates: Partial<WizardDraft>) => {
+    setDraft((prev) => ({ ...prev, ...updates }));
+  };
+
   const handleGenerate = async () => {
-    setStep(3);
+    updateDraft({ step: 3 });
     setError(null);
 
     try {
@@ -58,10 +82,10 @@ export default function TripWizard() {
 
       const trip: EnrichedTrip = await response.json();
       setGeneratedTrip(trip);
-      setStep(4);
+      updateDraft({ step: 4 });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
-      setStep(2);
+      updateDraft({ step: 2 });
     }
   };
 
@@ -69,6 +93,7 @@ export default function TripWizard() {
     if (!generatedTrip) return;
     setSaving(true);
 
+    clearDraft();
     await saveGeneratedTrip({
       title: generatedTrip.title,
       destination,
@@ -107,13 +132,8 @@ export default function TripWizard() {
           startDate={startDate}
           endDate={endDate}
           travelers={travelers}
-          onChange={(data) => {
-            if (data.destination !== undefined) setDestination(data.destination);
-            if (data.startDate !== undefined) setStartDate(data.startDate);
-            if (data.endDate !== undefined) setEndDate(data.endDate);
-            if (data.travelers !== undefined) setTravelers(data.travelers);
-          }}
-          onNext={() => setStep(2)}
+          onChange={(data) => updateDraft(data)}
+          onNext={() => updateDraft({ step: 2 })}
         />
       )}
 
@@ -122,13 +142,9 @@ export default function TripWizard() {
           vibes={vibes}
           pace={pace}
           budget={budget}
-          onChange={(data) => {
-            if (data.vibes !== undefined) setVibes(data.vibes);
-            if (data.pace !== undefined) setPace(data.pace);
-            if (data.budget !== undefined) setBudget(data.budget);
-          }}
+          onChange={(data) => updateDraft(data)}
           onNext={handleGenerate}
-          onBack={() => setStep(1)}
+          onBack={() => updateDraft({ step: 1 })}
         />
       )}
 
