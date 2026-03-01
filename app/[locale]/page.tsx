@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PricingSection } from "@/components/PricingSection";
+import { ScrollReveal } from "@/components/ScrollReveal";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -208,18 +209,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       {/* How It Works -- narrative journey steps */}
-      <section className="relative mx-auto max-w-6xl px-6 py-24">
-        <div className="text-center">
-          <h2 className="font-display text-3xl font-bold tracking-tight text-[hsl(var(--ocean-deep))] sm:text-4xl">
-            {t("home.stepsHeading")}
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl font-body text-muted-foreground">
-            {t("home.stepsSubheading")}
-          </p>
-        </div>
-      </section>
+      <ScrollReveal>
+        <section className="relative mx-auto max-w-6xl px-6 py-24">
+          <div className="text-center">
+            <h2 className="font-display text-3xl font-bold tracking-tight text-[hsl(var(--ocean-deep))] sm:text-4xl">
+              {t("home.stepsHeading")}
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl font-body text-muted-foreground">
+              {t("home.stepsSubheading")}
+            </p>
+          </div>
+        </section>
+      </ScrollReveal>
 
       {/* Step 1 -- Create (ocean) */}
+      <ScrollReveal>
       <section className="relative mx-auto max-w-6xl px-6 pb-24">
         <div className="pointer-events-none absolute -left-40 top-0 h-[500px] w-[500px] rounded-full bg-[hsl(var(--ocean)/0.05)] blur-3xl" />
         <div className="relative grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
@@ -316,8 +320,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </div>
       </section>
+      </ScrollReveal>
 
       {/* Step 2 -- Plan (coral) */}
+      <ScrollReveal>
       <section className="relative mx-auto max-w-6xl px-6 pb-24">
         <div className="pointer-events-none absolute -right-40 top-0 h-[500px] w-[500px] rounded-full bg-[hsl(var(--coral)/0.05)] blur-3xl" />
         <div className="relative grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
@@ -430,8 +436,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </div>
       </section>
+      </ScrollReveal>
 
       {/* Step 3 -- Share (palm) */}
+      <ScrollReveal>
       <section className="relative mx-auto max-w-6xl px-6 pb-24">
         <div className="pointer-events-none absolute -left-40 top-0 h-[500px] w-[500px] rounded-full bg-[hsl(var(--palm)/0.05)] blur-3xl" />
         <div className="relative grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
@@ -514,8 +522,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </div>
       </section>
+      </ScrollReveal>
 
       {/* Step 4 -- Go (ocean gradient) */}
+      <ScrollReveal>
       <section className="relative mx-auto max-w-6xl px-6 pb-24">
         <div className="pointer-events-none absolute -right-40 top-0 h-[500px] w-[500px] rounded-full bg-[hsl(var(--ocean)/0.05)] blur-3xl" />
         <div className="relative grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
@@ -596,11 +606,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </div>
       </section>
+      </ScrollReveal>
 
       {/* Pricing */}
+      <ScrollReveal>
       <section id="pricing">
         <PricingSection locale={locale} t={pricingStrings} />
       </section>
+      </ScrollReveal>
 
       {/* Bottom CTA -- dramatic gradient with depth */}
       <section className="relative overflow-hidden">

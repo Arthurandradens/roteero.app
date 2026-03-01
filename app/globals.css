@@ -165,6 +165,17 @@
     mask-image: linear-gradient(to bottom, transparent, black 80px);
     -webkit-mask-image: linear-gradient(to bottom, transparent, black 80px);
   }
+
+  /* Scroll reveal — elements start hidden and animate in when visible */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+  }
+  .reveal.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Timeline connector for schedule */
